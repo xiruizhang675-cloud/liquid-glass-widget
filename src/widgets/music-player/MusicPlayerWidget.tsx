@@ -2,10 +2,8 @@ import React, { useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Disc3,
   Maximize2,
   Minimize2,
-  Music2,
   Pause,
   Play,
   Radio,
@@ -130,15 +128,14 @@ export const MusicPlayerWidget: React.FC<WidgetRenderProps> = ({
               } ${isPlaying ? 'animate-[spin_18s_linear_infinite]' : ''}`}
             />
           ) : (
-            <div
-              className={`relative w-10 h-10 rounded-full flex items-center justify-center border ${
-                useLightText
-                  ? 'bg-white/15 border-white/25 text-white'
-                  : 'bg-slate-900/10 border-slate-900/15 text-slate-800'
+            <img
+              src="/icon.png"
+              alt="Liquid Glass Widget"
+              draggable={false}
+              className={`relative w-10 h-10 rounded-[11px] object-contain drop-shadow-md ${
+                isPlaying ? 'scale-100' : 'opacity-90'
               }`}
-            >
-              <Disc3 className={`w-5 h-5 ${isPlaying ? 'animate-spin' : 'opacity-80'}`} />
-            </div>
+            />
           )}
         </div>
 
@@ -224,15 +221,14 @@ export const MusicPlayerWidget: React.FC<WidgetRenderProps> = ({
               } ${isPlaying ? 'scale-100' : 'scale-[0.95] opacity-90'}`}
             />
           ) : (
-            <div
-              className={`relative w-[62px] h-[62px] rounded-[16px] flex items-center justify-center border ${
-                useLightText
-                  ? 'bg-white/14 border-white/25 text-white/85'
-                  : 'bg-slate-900/10 border-slate-900/15 text-slate-800'
+            <img
+              src="/icon.png"
+              alt="Liquid Glass Widget"
+              draggable={false}
+              className={`relative w-[62px] h-[62px] rounded-[16px] object-contain drop-shadow-lg transition-transform duration-300 ${
+                isPlaying ? 'scale-100' : 'scale-[0.96] opacity-92'
               }`}
-            >
-              <Music2 className="w-6 h-6 opacity-80" />
-            </div>
+            />
           )}
         </div>
 
