@@ -1,50 +1,106 @@
+<div align="center">
+
+<img src="./public/icon.png" alt="Liquid Glass Widget Icon" width="88" height="88" />
+
 # Liquid Glass Widget
 
-> **Pre-release / Preview (`v0.1.0-alpha.1`)**: A Windows modular desktop widget host featuring a native **DXGI + Direct3D 11 + DirectComposition** zero-copy **Liquid Glass** optical engine, starting with a 3-state **Windows SMTC Music Player** plugin.
+**把苹果级物理「液态玻璃」搬上 Windows 桌面的模块化小组件宿主**
 
-一款面向 Windows 11/10 的 **Liquid Glass（液态玻璃）** 模块化桌面小组件宿主。底层采用 **Tauri v2 + Rust 原生 DXGI Desktop Duplication + Direct3D 11 + DirectComposition** 零拷贝渲染管线，实现接近 iOS 液态玻璃的真实物理折射与棱镜色散，并以高度可扩展的插件架构，从 **Windows SMTC 音乐播放器** 起步，逐步拓展至 AI Agent 状态与额度监控（Codex / Antigravity）、轻待办与系统硬件状态。
+A Windows modular desktop widget host powered by native **DXGI + Direct3D 11 + DirectComposition** zero-copy optical refraction, starting with a 3-state **Windows SMTC Music Player**.
 
-> ⚠️ **预发布说明**：当前处于早期预览版（Pre-release），尚未完成全机型、多分辨率与极端场景的全面压力测试，欢迎体验并提交 Issue / PR 反馈！
+[![Release](https://img.shields.io/github/v/release/xiruizhang675-cloud/liquid-glass-widget?include_prereleases&style=flat-square&color=3b82f6)](https://github.com/xiruizhang675-cloud/liquid-glass-widget/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](./LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%2F%2010-0ea5e9?style=flat-square)](#系统要求)
+[![Stack](https://img.shields.io/badge/Tauri%20v2-Rust%20%2B%20D3D11%20%2B%20React-8b5cf6?style=flat-square)](#本地开发与构建)
+
+<br />
+
+<img src="./docs/screenshots/hero-settings.jpg" alt="Liquid Glass Widget — 主界面与液态玻璃设置中心" width="740" />
+
+<br />
+
+*实时物理折射 Windows 11 壁纸纹理与 RGB 棱镜色散 · 独立悬停设置小球 · 4 套官方材质预设与双引擎热切换*
+
+</div>
+
+---
+
+> ⚠️ **预发布说明（Pre-release）**：当前版本为首个公开预览版（`v0.1.0-alpha.1`），安装包仅约 **2.3 MB**。核心光学引擎与音乐播放器已打磨成形，但尚未覆盖全机型、多分辨率与极端多屏环境的完整压力测试，欢迎前往 [Releases](https://github.com/xiruizhang675-cloud/liquid-glass-widget/releases) 下载体验并提交 Issue / PR！
+
+---
+
+## 界面预览（三态平滑形变）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/mode-normal.jpg" alt="标准卡片态" width="100%" />
+      <br />
+      <b>标准卡片态（Normal Card）</b>
+      <br />
+      <sub>高清专辑封面取色光晕 · 律动频谱 · 可拖拽进度条 · 音源徽章</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/mode-expanded.jpg" alt="多音源展开态" width="100%" />
+      <br />
+      <b>多音源展开态（Expanded View）</b>
+      <br />
+      <sub>系统全部活跃媒体会话实时列表 · 一键切换控制不同播放器</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <br />
+      <img src="./docs/screenshots/mode-compact.png" alt="微缩胶囊态" width="420" />
+      <br />
+      <b>微缩胶囊态（Compact Pill）</b>
+      <br />
+      <sub>旋转圆形专辑封面 + 歌名 + 快捷播控，极致轻量不挡屏</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## 核心特性
 
-### 1. 双渲染引擎一键热切换（把画质与性能选择权交给用户）
+### 1. 双渲染引擎一键热切换（画质与功耗自己选）
 - **`Liquid` 真折射模式（独显 / 现代核显推荐）**
-  - **零拷贝实时取景**：Rust 原生调用 **DXGI Desktop Duplication** 按当前显示器 `HMONITOR` 精准捕获（自动避开虚拟显示适配器），全程 VRAM 显存直通，延迟低至 ~6ms。
-  - **9 项物理光学特性 HLSL SDF 着色器**：实时背景凸透镜折射、菲涅尔边缘高光（随鼠标与拖拽惯性流转）、RGB 棱镜色散、Dual-Kawase 动态模糊、多胶囊平滑融合（Metaball SDF）、弹性形变与点击液体波纹、GPU 亮度采样自适应深/浅文字、动态空间阴影与焦散光晕、连续材质过渡。
-  - **四大官方预设**：`Apple 经典` · `清透水晶` · `丝绒磨砂` · `极客棱镜`，并支持展开 **8 项高级光学参数滑块** 实时微调。
+  - **零拷贝实时取景**：Rust 原生调用 **DXGI Desktop Duplication** 按当前显示器 `HMONITOR` 精准捕获（自动避开虚拟显示适配器），全程 VRAM 显存直通，响应延迟低至 ~6ms。
+  - **9 项物理光学特性 HLSL SDF 着色器**：实时背景凸透镜折射、菲涅尔边缘高光（随鼠标与拖拽惯性流转）、RGB 棱镜色散、Dual-Kawase 动态模糊、多形状 SDF 管线、弹性形变与点击液体波纹、GPU 亮度采样自适应深/浅文字、动态空间阴影与焦散光晕、连续材质过渡。
+  - **四大官方材质预设**：`Apple 经典` · `清透水晶` · `丝绒磨砂` · `极客棱镜`，并支持展开 **8 项高级光学滑块** 实时微调。
 - **`Eco` 低负载模式（轻薄本 / 离电省电）**
-  - 一键关闭 DXGI 捕获与 D3D11 伴生玻璃窗，切换至 Windows 原生 **DWM Acrylic** 硬件模糊 + CSS 镜面高光，极低占用。
+  - 一键关闭 DXGI 捕获与 D3D11 伴生玻璃窗，切换至 Windows 原生 **DWM Acrylic** 硬件模糊 + CSS 镜面高光，极低资源占用。
 
 ### 2. 1 号标准插件：Windows SMTC 音乐播放器
-- **全播放器零侵入联动**：基于 Windows 原生 `GlobalSystemMediaTransportControls`（SMTC），自动接管 **QQ 音乐、网易云音乐、Spotify、Apple Music、酷狗、Chrome / Edge / B站、PotPlayer** 等播放状态、高清专辑封面（内置 SMTC 分块流读取 + 在线封面兜底）、封面主色动态光晕、可拖拽进度条与切歌控制。
-- **三态弹簧形变**：
-  - **微缩胶囊态**（旋转封面 + 歌名 + 快捷播放/切歌）；
-  - **标准卡片态**（完整封面 + 音源徽章 + 律动频谱 + 进度条 + 播放控制）；
-  - **展开态**（多播放源实时列表，一键切换当前控制的播放器）。
+- **全播放器零侵入联动**：基于 Windows 原生 `GlobalSystemMediaTransportControls`（SMTC），自动接管 **QQ 音乐、网易云音乐、Spotify、Apple Music、酷狗、Chrome / Edge / B站、PotPlayer** 等播放信息、高清专辑封面（内置 SMTC 分块流读取 + 在线封面自动兜底）、封面主色动态光晕、可拖拽进度条与切歌控制。
+- **三态弹簧形变**：`微缩胶囊` ↔ `标准卡片` ↔ `多音源展开态` 120Hz 锁步弹簧过渡。
 
 ### 3. 克制的桌面交互与持久化
-- **右侧悬停独立设置球**：平时桌面只留纯粹的音乐卡片；鼠标移至右侧边缘阈值区时，完全独立的圆形设置玻璃球弹性弹出（配备防误触安全走廊与消隐缓冲，胶囊态下与本体 1:1 等高对齐）。
-- **截屏友好模式**：`Liquid` 模式为避免自捕获死循环默认开启 `WDA_EXCLUDEFROMCAPTURE`，设置栏与系统托盘内置「截屏模式」，一键冻结折射背景即可使用系统/微信截屏。
+- **右侧悬停独立设置球**：平时桌面只留纯粹的音乐卡片；鼠标移至播放器右侧边缘阈值区时，完全独立的圆形设置玻璃球弹性弹出（自带安全走廊与离场缓冲防误触，胶囊态下与本体 1:1 等高对齐）。
+- **截屏友好模式**：`Liquid` 模式默认启用 `WDA_EXCLUDEFROMCAPTURE` 防止自捕获死循环；设置栏与托盘内置「截屏模式」，一键冻结当前折射背景即可用系统/微信截图分享。
 - **自动配置记忆**：引擎模式、预设、光学参数、窗口位置、置顶状态与视图形态自动持久化至 `%APPDATA%\com.liquidglass.widget\config.json`。
 
 ---
 
 ## 扩展路线图（Roadmap）
 
-项目从第一天起采用 `Core Shell` + `Data Provider` + `WidgetRegistry` 三层解耦架构：
+项目从第一天起采用 `Core Shell` + `Data Provider` + `WidgetRegistry` 三层解耦架构，未来新插件零重构无缝接入：
 
 - [x] **Phase 0**：双引擎液态玻璃外壳（DXGI + D3D11 + DirectComposition + 9 特性 HLSL Shader + Eco 降级）
 - [x] **Phase 1**：可扩展插件宿主框架 + 1 号核心插件「Windows SMTC 音乐播放器」+ 官方材质设置中心
-- [ ] **Phase 2**：**AI Agent Hub 插件**（本地 HTTP/WebSocket Bridge，实时监控 Codex / Antigravity 运行状态、等待审批提醒与剩余额度）
+- [ ] **Phase 2**：**AI Agent Hub 插件**（本地 HTTP/WebSocket Bridge，实时监控 Codex / Antigravity 工作状态、等待审批提醒与剩余额度）
 - [ ] **Phase 3**：**To-Do 轻待办**、**电池电量 & 硬件状态**、插电/离电自动切引擎、全屏游戏自动休眠
 
 ---
 
-## 系统要求
+## 快速安装
 
+前往 [GitHub Releases](https://github.com/xiruizhang675-cloud/liquid-glass-widget/releases) 下载最新版本：
+- **安装版（推荐）**：`LiquidGlassWidget_x.x.x_x64-setup.exe`（仅 ~2.3 MB）
+- **便携免安装版**：`LiquidGlassWidget_x.x.x_x64-portable.exe`（下载即用）
+
+### 系统要求
 - **操作系统**：Windows 11（推荐）或 Windows 10 2004+（64 位）
 - **运行时**：Microsoft Edge WebView2 Runtime（Windows 11 已自带）
 - **显卡**：`Liquid` 模式支持独立显卡及现代集成显卡（Direct3D 11）；无独显或追求极致省电可随时切至 `Eco` 模式
