@@ -17,10 +17,10 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetWindow, PeekMessageW,
     RegisterClassExW, SetWindowDisplayAffinity, SetWindowPos, ShowWindow, TranslateMessage,
-    CS_HREDRAW, CS_VREDRAW, GW_HWNDNEXT, MSG, PM_REMOVE, SWP_NOACTIVATE, SWP_NOMOVE,
-    SWP_NOSENDCHANGING, SWP_NOSIZE, SW_HIDE, SW_SHOWNOACTIVATE, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
-    WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
-    WS_EX_TRANSPARENT, WS_POPUP,
+    CS_HREDRAW, CS_VREDRAW, GW_HWNDNEXT, HWND_NOTOPMOST, HWND_TOPMOST, MSG, PM_REMOVE,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSENDCHANGING, SWP_NOSIZE, SW_HIDE, SW_SHOWNOACTIVATE,
+    WDA_EXCLUDEFROMCAPTURE, WDA_NONE, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP,
+    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 
 static REGISTER_CLASS: Once = Once::new();
@@ -225,6 +225,37 @@ impl DCompUnderlayWindow {
             };
             let _ = SetWindowDisplayAffinity(self.hwnd, affinity);
             self.excluded_from_capture = exclude;
+        }
+    }
+
+    /// Switches topmost band in-place without destroying the D3D11/DXGI pipeline
+    /// (preserves frozen backdrop cleanly during screenshot/recording mode).
+    pub fn set_topmost(&mut self, main_hwnd: HWND, topmost: bool) {
+        unsafe {
+            let band = if topmost {
+                HWND_TOPMOST
+            } else {
+                HWND_NOTOPMOST
+            };
+            let _ = SetWindowPos(
+                self.hwnd,
+                band,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOSENDCHANGING,
+            );
+            // Immediately re-pin directly beneath main_hwnd
+            let _ = SetWindowPos(
+                self.hwnd,
+                main_hwnd,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOSENDCHANGING,
+            );
         }
     }
 

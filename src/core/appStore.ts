@@ -11,6 +11,7 @@ import {
   pushGlassParams,
   setAlwaysOnTop,
   type AppConfig,
+  type LayoutDirection,
 } from './glassBridge';
 import type { WidgetViewMode } from './widgetRegistry';
 
@@ -20,6 +21,10 @@ interface AppStoreState {
   activePreset: string;
   alwaysOnTop: boolean;
   viewMode: WidgetViewMode;
+  agentViewMode: WidgetViewMode;
+  showMusic: boolean;
+  showAgents: boolean;
+  layoutDirection: LayoutDirection;
   activeWidget: string;
   satelliteFused: boolean;
   settingsOpen: boolean;
@@ -33,6 +38,11 @@ interface AppStoreState {
   setAlwaysOnTopState: (topmost: boolean) => void;
   setViewMode: (mode: WidgetViewMode) => void;
   cycleViewMode: () => void;
+  setAgentViewMode: (mode: WidgetViewMode) => void;
+  cycleAgentViewMode: () => void;
+  setShowMusic: (show: boolean) => void;
+  setShowAgents: (show: boolean) => void;
+  setLayoutDirection: (dir: LayoutDirection) => void;
   setActiveWidget: (id: string) => void;
   toggleSatelliteFused: () => void;
   setSettingsOpen: (open: boolean) => void;
@@ -43,6 +53,10 @@ interface AppStoreState {
 }
 
 let saveTimer: number | null = null;
+
+function parseViewMode(raw: string | undefined): WidgetViewMode {
+  return raw === 'compact' || raw === 'normal' || raw === 'expanded' ? raw : 'normal';
+}
 
 function schedulePersist(getState: () => AppStoreState) {
   if (saveTimer !== null) {
@@ -55,11 +69,15 @@ function schedulePersist(getState: () => AppStoreState) {
     void persistAppConfig({
       glass: {
         ...s.glass,
-        screenshotMode: false, // Never persist frozen screenshot lock across restarts
+        screenshotMode: false,
       },
       activePreset: s.activePreset,
       alwaysOnTop: s.alwaysOnTop,
       viewMode: s.viewMode,
+      agentViewMode: s.agentViewMode,
+      showMusic: s.showMusic,
+      showAgents: s.showAgents,
+      layoutDirection: s.layoutDirection,
       activeWidget: s.activeWidget,
       satelliteFused: s.satelliteFused,
       windowX: null,
@@ -74,8 +92,12 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   activePreset: 'classic',
   alwaysOnTop: true,
   viewMode: 'normal',
+  agentViewMode: 'normal',
+  showMusic: true,
+  showAgents: true,
+  layoutDirection: 'vertical',
   activeWidget: 'music-player',
-  satelliteFused: true,
+  satelliteFused: false,
   settingsOpen: false,
   advancedSlidersOpen: false,
   stats: {
@@ -92,18 +114,21 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   },
 
   hydrate: (cfg) => {
-    const validView: WidgetViewMode =
-      cfg.viewMode === 'compact' || cfg.viewMode === 'normal' || cfg.viewMode === 'expanded'
-        ? cfg.viewMode
-        : 'normal';
+    const showMusic = cfg.showMusic ?? true;
+    const showAgents = cfg.showAgents ?? true;
     set({
       hydrated: true,
       glass: { ...DEFAULT_GLASS_PARAMS, ...cfg.glass, screenshotMode: false },
       activePreset: cfg.activePreset || 'classic',
       alwaysOnTop: cfg.alwaysOnTop,
-      viewMode: validView,
+      viewMode: parseViewMode(cfg.viewMode),
+      agentViewMode: parseViewMode(cfg.agentViewMode),
+      // Guarantee at least one card is visible
+      showMusic: showMusic || !showAgents,
+      showAgents,
+      layoutDirection: cfg.layoutDirection === 'horizontal' ? 'horizontal' : 'vertical',
       activeWidget: cfg.activeWidget || 'music-player',
-      satelliteFused: cfg.satelliteFused ?? true,
+      satelliteFused: cfg.satelliteFused ?? false,
     });
   },
 
@@ -146,6 +171,37 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const next: WidgetViewMode =
       cur === 'compact' ? 'normal' : cur === 'normal' ? 'expanded' : 'compact';
     set({ viewMode: next });
+    schedulePersist(get);
+  },
+
+  setAgentViewMode: (agentViewMode) => {
+    set({ agentViewMode });
+    schedulePersist(get);
+  },
+
+  cycleAgentViewMode: () => {
+    const cur = get().agentViewMode;
+    const next: WidgetViewMode =
+      cur === 'compact' ? 'normal' : cur === 'normal' ? 'expanded' : 'compact';
+    set({ agentViewMode: next });
+    schedulePersist(get);
+  },
+
+  setShowMusic: (show) => {
+    // Prevent hiding both cards at once
+    if (!show && !get().showAgents) return;
+    set({ showMusic: show });
+    schedulePersist(get);
+  },
+
+  setShowAgents: (show) => {
+    if (!show && !get().showMusic) return;
+    set({ showAgents: show });
+    schedulePersist(get);
+  },
+
+  setLayoutDirection: (layoutDirection) => {
+    set({ layoutDirection });
     schedulePersist(get);
   },
 

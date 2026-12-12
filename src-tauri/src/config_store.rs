@@ -4,13 +4,37 @@ use std::fs;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
+fn default_true() -> bool {
+    true
+}
+
+fn default_normal() -> String {
+    "normal".to_string()
+}
+
+fn default_vertical() -> String {
+    "vertical".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfig {
     pub glass: GlassParams,
     pub active_preset: String,
     pub always_on_top: bool,
-    pub view_mode: String, // "compact" | "normal" | "expanded"
+    /// Music player card view mode: "compact" | "normal" | "expanded"
+    pub view_mode: String,
+    /// AI Agent Hub card view mode: "compact" | "normal" | "expanded"
+    #[serde(default = "default_normal")]
+    pub agent_view_mode: String,
+    /// Toggle individual widgets cleanly
+    #[serde(default = "default_true")]
+    pub show_music: bool,
+    #[serde(default = "default_true")]
+    pub show_agents: bool,
+    /// Multi-card layout orientation: "vertical" | "horizontal"
+    #[serde(default = "default_vertical")]
+    pub layout_direction: String,
     pub active_widget: String,
     pub satellite_fused: bool,
     pub window_x: Option<i32>,
@@ -24,8 +48,12 @@ impl Default for AppConfig {
             active_preset: "classic".to_string(),
             always_on_top: true,
             view_mode: "normal".to_string(),
+            agent_view_mode: "normal".to_string(),
+            show_music: true,
+            show_agents: true,
+            layout_direction: "vertical".to_string(),
             active_widget: "music-player".to_string(),
-            satellite_fused: true,
+            satellite_fused: false,
             window_x: None,
             window_y: None,
         }

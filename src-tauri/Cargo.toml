@@ -1,6 +1,6 @@
 [package]
 name = "liquid-glass-widget"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 description = "Windows Liquid Glass Modular Desktop Widget Host"
 authors = ["xiruizhang675-cloud"]
 license = "MIT"

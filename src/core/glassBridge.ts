@@ -3,11 +3,17 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type { EngineMode, GlassParams, GlassStats, SdfShape } from './glassTypes';
 
+export type LayoutDirection = 'vertical' | 'horizontal';
+
 export interface AppConfig {
   glass: GlassParams;
   activePreset: string;
   alwaysOnTop: boolean;
   viewMode: 'compact' | 'normal' | 'expanded';
+  agentViewMode: 'compact' | 'normal' | 'expanded';
+  showMusic: boolean;
+  showAgents: boolean;
+  layoutDirection: LayoutDirection;
   activeWidget: string;
   satelliteFused: boolean;
   windowX: number | null;

@@ -6,6 +6,7 @@ use config_store::AppConfig;
 use glass::params::{EngineMode, GlassParams, GlassStats, RippleInput, SdfShape};
 use glass::GlassEngine;
 use parking_lot::Mutex;
+use providers::agent_hub::{AgentHubProvider, AgentsSnapshot};
 use providers::media_smtc::{MediaCommand, MediaSmtcProvider, MediaSnapshot};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -119,6 +120,18 @@ fn media_refresh(media: State<'_, MediaSmtcProvider>) {
     media.send_command(MediaCommand::Refresh);
 }
 
+// --- AI Agent Hub Provider Commands (Antigravity + Codex + Webhook) ---
+
+#[tauri::command]
+fn agents_get_snapshot(hub: State<'_, AgentHubProvider>) -> AgentsSnapshot {
+    hub.get_snapshot()
+}
+
+#[tauri::command]
+fn agents_refresh(hub: State<'_, AgentHubProvider>) {
+    hub.refresh_now();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -152,6 +165,10 @@ pub fn run() {
             // Start Built-in Provider #1: Windows SMTC Media Provider
             let media_provider = MediaSmtcProvider::start(app.handle().clone());
             app.manage(media_provider);
+
+            // Start Built-in Provider #2: AI Agent Hub (Antigravity + Codex + Webhook)
+            let agent_hub = AgentHubProvider::start(app.handle().clone());
+            app.manage(agent_hub);
 
             // System Tray with quick controls
             let open_settings_i =
@@ -258,6 +275,8 @@ pub fn run() {
             media_seek,
             media_select_source,
             media_refresh,
+            agents_get_snapshot,
+            agents_refresh,
         ])
         .run(tauri::generate_context!())
         .expect("error while running LiquidGlassWidget");

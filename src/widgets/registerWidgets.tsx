@@ -1,4 +1,5 @@
 import { widgetRegistry } from '../core/widgetRegistry';
+import { AiAgentHubWidget } from './ai-agent-hub/AiAgentHubWidget';
 import { MusicPlayerWidget } from './music-player/MusicPlayerWidget';
 
 let registered = false;
@@ -29,18 +30,29 @@ export function registerBuiltinWidgets() {
     render: (props) => <MusicPlayerWidget {...props} />,
   });
 
-  // Registered Extension Slot Manifests (Phase 2 Ready — zero shell refactor needed!)
+  // Built-in Plugin #2: AI Agent Hub — Antigravity & Codex (Active)
   widgetRegistry.register({
     id: 'ai-agent-hub',
-    name: 'AI Agent 状态与额度',
-    shortName: 'AI Agent',
-    description: '实时追踪 Codex / Antigravity 工作状态、审批提醒与剩余额度',
-    status: 'planned',
+    name: 'AI Agent 额度与状态',
+    shortName: 'AI 额度',
+    description: '实时追踪 Antigravity 与 Codex 剩余额度、重置倒计时与工作状态',
+    status: 'active',
     accentColor: '#a78bfa',
-    getLayout: () => ({ width: 388, height: 158, radius: 34 }),
-    render: () => null,
+    getLayout: (mode) => {
+      switch (mode) {
+        case 'compact':
+          return { width: 300, height: 64, radius: 32 };
+        case 'expanded':
+          return { width: 412, height: 288, radius: 32 };
+        case 'normal':
+        default:
+          return { width: 388, height: 158, radius: 34 };
+      }
+    },
+    render: (props) => <AiAgentHubWidget {...props} />,
   });
 
+  // Registered Extension Slot Manifests (Phase 3 Ready)
   widgetRegistry.register({
     id: 'todo-list',
     name: '轻待办清单',

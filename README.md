@@ -6,7 +6,7 @@
 
 **把苹果级物理「液态玻璃」搬上 Windows 桌面的模块化小组件宿主**
 
-A Windows modular desktop widget host powered by native **DXGI + Direct3D 11 + DirectComposition** zero-copy optical refraction, starting with a 3-state **Windows SMTC Music Player**.
+A Windows modular desktop widget host powered by native **DXGI + Direct3D 11 + DirectComposition** zero-copy optical refraction, featuring a 3-state **Windows SMTC Music Player** and live **AI Agent Quota Monitor (Antigravity & Codex)**.
 
 [![Release](https://img.shields.io/github/v/release/xiruizhang675-cloud/liquid-glass-widget?include_prereleases&style=flat-square&color=3b82f6)](https://github.com/xiruizhang675-cloud/liquid-glass-widget/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](./LICENSE)
@@ -25,7 +25,7 @@ A Windows modular desktop widget host powered by native **DXGI + Direct3D 11 + D
 
 ---
 
-> ⚠️ **预发布说明（Pre-release）**：当前版本为首个公开预览版（`v0.1.0-alpha.1`），安装包仅约 **2.3 MB**。核心光学引擎与音乐播放器已打磨成形，但尚未覆盖全机型、多分辨率与极端多屏环境的完整压力测试，欢迎前往 [Releases](https://github.com/xiruizhang675-cloud/liquid-glass-widget/releases) 下载体验并提交 Issue / PR！
+> ⚠️ **预发布说明（Pre-release）**：当前版本为公开预览版（`v0.2.0-alpha.1`），安装包仅约 **2.3 MB**。已内置 **Windows SMTC 音乐播放器** 与 **AI Agent 实时额度监控（Antigravity + Codex）** 独立双玻璃卡片，尚未覆盖全机型与极端多屏环境的完整压力测试，欢迎前往 [Releases](https://github.com/xiruizhang675-cloud/liquid-glass-widget/releases) 下载体验并提交 Issue / PR！
 
 ---
 
@@ -76,10 +76,16 @@ A Windows modular desktop widget host powered by native **DXGI + Direct3D 11 + D
 - **全播放器零侵入联动**：基于 Windows 原生 `GlobalSystemMediaTransportControls`（SMTC），自动接管 **QQ 音乐、网易云音乐、Spotify、Apple Music、酷狗、Chrome / Edge / B站、PotPlayer** 等播放信息、高清专辑封面（内置 SMTC 分块流读取 + 在线封面自动兜底）、封面主色动态光晕、可拖拽进度条与切歌控制。
 - **三态弹簧形变**：`微缩胶囊` ↔ `标准卡片` ↔ `多音源展开态` 120Hz 锁步弹簧过渡。
 
-### 3. 克制的桌面交互与持久化
-- **右侧悬停独立设置球**：平时桌面只留纯粹的音乐卡片；鼠标移至播放器右侧边缘阈值区时，完全独立的圆形设置玻璃球弹性弹出（自带安全走廊与离场缓冲防误触，胶囊态下与本体 1:1 等高对齐）。
-- **截屏友好模式**：`Liquid` 模式默认启用 `WDA_EXCLUDEFROMCAPTURE` 防止自捕获死循环；设置栏与托盘内置「截屏模式」，一键冻结当前折射背景即可用系统/微信截图分享。
-- **自动配置记忆**：引擎模式、预设、光学参数、窗口位置、置顶状态与视图形态自动持久化至 `%APPDATA%\com.liquidglass.widget\config.json`。
+### 3. 2 号标准插件：AI Agent 实时额度与状态监控（Antigravity + Codex）
+- **零 Token 消耗、静默无黑框**：后台静默调用官方 `agy usage --json` 与 `codex app-server` JSON-RPC 接口，默认每 90 秒自动刷新并支持一键手动刷新。
+- **精细分组与颜色预警**：实时显示 **Antigravity**（Gemini 5h / 周、Claude & GPT 5h / 周）与 **Codex**（5h / 7d 周窗口、Plus 方案、免费重置卡数量）剩余百分比与精确重置倒计时，进度条随余量自动切换青绿 / 琥珀 / 玫红预警。
+- **本地状态 Webhook 总线（`127.0.0.1:47821`）**：支持接收 Codex / Antigravity / 任意外部 Agent 的 Hook 状态推送（运行中 / **等你审批脉冲提醒** / 已完成），展开卡片即可一键复制 Hook 配置片段。
+
+### 4. 独立双玻璃卡片与克制交互
+- **独立多卡排布**：音乐卡片与 AI 额度卡片以完全独立的液态玻璃体呈现（零粘连），支持设置内一键切换 **纵向堆叠 ↔ 横向并排**、单独开关每个模块、以及两张卡片各自独立折叠成胶囊。
+- **右侧悬停独立设置球**：平时桌面只留纯粹的玻璃卡片；鼠标移至右侧边缘阈值区时，完全独立的圆形设置玻璃球弹性弹出（自带安全走廊与离场缓冲防误触，胶囊态下与本体 1:1 等高对齐）。
+- **截屏友好模式**：`Liquid` 模式默认启用 `WDA_EXCLUDEFROMCAPTURE` 防止自捕获死循环；设置栏与托盘内置「截屏模式」，一键冻结当前折射背景即可用系统/微信截图或录屏分享。
+- **自动配置记忆**：引擎模式、预设、光学参数、窗口位置、置顶状态、模块开关与视图形态自动持久化至 `%APPDATA%\com.liquidglass.widget\config.json`。
 
 ---
 
@@ -89,7 +95,7 @@ A Windows modular desktop widget host powered by native **DXGI + Direct3D 11 + D
 
 - [x] **Phase 0**：双引擎液态玻璃外壳（DXGI + D3D11 + DirectComposition + 9 特性 HLSL Shader + Eco 降级）
 - [x] **Phase 1**：可扩展插件宿主框架 + 1 号核心插件「Windows SMTC 音乐播放器」+ 官方材质设置中心
-- [ ] **Phase 2**：**AI Agent Hub 插件**（本地 HTTP/WebSocket Bridge，实时监控 Codex / Antigravity 工作状态、等待审批提醒与剩余额度）
+- [x] **Phase 2**：**AI Agent Hub 插件**（Antigravity + Codex 官方零 Token 实时额度与重置倒计时 + 本地 Webhook 实时工作状态总线 + 独立双玻璃卡片）
 - [ ] **Phase 3**：**To-Do 轻待办**、**电池电量 & 硬件状态**、插电/离电自动切引擎、全屏游戏自动休眠
 
 ---

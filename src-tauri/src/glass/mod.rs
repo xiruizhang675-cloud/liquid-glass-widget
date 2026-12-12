@@ -146,6 +146,29 @@ struct LiquidPipeline {
     renderer: D3dGlassRenderer,
 }
 
+fn apply_main_window_flags_sync(
+    app_handle: &AppHandle,
+    main_hwnd_raw: isize,
+    eco_acrylic: bool,
+    exclude_capture: bool,
+) {
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let _ = app_handle.run_on_main_thread(move || {
+        let hwnd = HWND(main_hwnd_raw as *mut std::ffi::c_void);
+        eco_backdrop::set_eco_dwm_acrylic(hwnd, eco_acrylic);
+        unsafe {
+            let affinity = if exclude_capture {
+                WDA_EXCLUDEFROMCAPTURE
+            } else {
+                WDA_NONE
+            };
+            let _ = SetWindowDisplayAffinity(hwnd, affinity);
+        }
+        let _ = tx.send(());
+    });
+    let _ = rx.recv_timeout(Duration::from_millis(200));
+}
+
 fn apply_main_window_flags(
     app_handle: &AppHandle,
     main_hwnd_raw: isize,
@@ -240,8 +263,10 @@ fn run_engine_loop(app_handle: AppHandle, main_hwnd_raw: isize, shared: Arc<Mute
         }
 
         if topmost != applied_topmost {
-            // Rebuild underlay with matching topmost extended style
-            pipeline = None;
+            // Switch topmost band in-place without destroying the DXGI pipeline or frozen backdrop!
+            if let Some(ref mut p) = pipeline {
+                p.underlay.set_topmost(main_hwnd, topmost);
+            }
             applied_topmost = topmost;
         }
 
@@ -277,19 +302,35 @@ fn run_engine_loop(app_handle: AppHandle, main_hwnd_raw: isize, shared: Arc<Mute
                 continue;
             }
             pipeline = None;
-            match build_liquid_pipeline(current_hmon, win_rect, topmost, !params.screenshot_mode) {
-                Ok(new_pipe) => {
+
+            // If rebuilding while screenshot_mode is active, briefly re-enable exclusion for one
+            // DWM frame so the fresh initial backdrop snapshot NEVER photographs our own text/UI!
+            let temp_hide_for_clean_snap = params.screenshot_mode;
+            if temp_hide_for_clean_snap {
+                apply_main_window_flags_sync(&app_handle, main_hwnd_raw, false, true);
+                std::thread::sleep(Duration::from_millis(35));
+            }
+
+            match build_liquid_pipeline(current_hmon, win_rect, topmost, true) {
+                Ok(mut new_pipe) => {
+                    if temp_hide_for_clean_snap {
+                        new_pipe.underlay.set_exclude_from_capture(false);
+                        apply_main_window_flags(&app_handle, main_hwnd_raw, false, false);
+                    }
                     let mut s = shared.lock();
                     s.stats.mode = EngineMode::Liquid;
                     s.stats.active_gpu_name = new_pipe.capture.gpu_name.clone();
                     s.stats.monitor_width = new_pipe.capture.monitor_width;
                     s.stats.monitor_height = new_pipe.capture.monitor_height;
-                    s.stats.capture_active = true;
+                    s.stats.capture_active = !params.screenshot_mode;
                     s.stats.last_error = None;
                     pipeline = Some(new_pipe);
                     last_rect = win_rect;
                 }
                 Err(err) => {
+                    if temp_hide_for_clean_snap {
+                        apply_main_window_flags(&app_handle, main_hwnd_raw, false, false);
+                    }
                     let msg = format!("DXGI init failed (retrying): {err}");
                     let stats = {
                         let mut s = shared.lock();

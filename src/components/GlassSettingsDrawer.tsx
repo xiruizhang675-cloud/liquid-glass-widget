@@ -1,14 +1,18 @@
 import React from 'react';
 import {
+  Bot,
   Camera,
   ChevronDown,
   ChevronUp,
+  Columns2,
   Cpu,
   Droplets,
   Layers,
+  Music2,
   Pin,
   PinOff,
   Power,
+  Rows2,
   SlidersHorizontal,
   Sparkles,
   X,
@@ -27,17 +31,24 @@ export const GlassSettingsDrawer: React.FC<GlassSettingsDrawerProps> = ({ useLig
     glass,
     activePreset,
     alwaysOnTop,
+    showMusic,
+    showAgents,
+    layoutDirection,
     advancedSlidersOpen,
     stats,
     setEngineMode,
     applyPreset,
     setGlassField,
     setAlwaysOnTopState,
+    setShowMusic,
+    setShowAgents,
+    setLayoutDirection,
     toggleAdvancedSliders,
     setSettingsOpen,
   } = useAppStore();
 
   const isLiquid = glass.mode === 'liquid';
+  const bothVisible = showMusic && showAgents;
 
   const textPrimary = useLightText ? 'text-white' : 'text-slate-900';
   const textSecondary = useLightText ? 'text-white/75' : 'text-slate-700/85';
@@ -117,7 +128,7 @@ export const GlassSettingsDrawer: React.FC<GlassSettingsDrawerProps> = ({ useLig
       </div>
 
       {/* Liquid True-Refraction 4 Official Presets */}
-      <div className={`mt-2.5 ${!isLiquid ? 'opacity-45 pointer-events-none' : ''}`}>
+      <div className={`mt-2 ${!isLiquid ? 'opacity-45 pointer-events-none' : ''}`}>
         <div className="flex items-center justify-between mb-1.5">
           <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${textPrimary}`}>
             <Sparkles className="w-3.5 h-3.5 opacity-85" />
@@ -135,7 +146,7 @@ export const GlassSettingsDrawer: React.FC<GlassSettingsDrawerProps> = ({ useLig
               <button
                 key={preset.id}
                 onClick={() => applyPreset(preset.id)}
-                className={`py-2 px-2.5 rounded-2xl border text-[12px] text-center transition ${
+                className={`py-1.5 px-2.5 rounded-2xl border text-[12px] text-center transition ${
                   active ? chipActive : chipIdle
                 }`}
               >
@@ -146,8 +157,61 @@ export const GlassSettingsDrawer: React.FC<GlassSettingsDrawerProps> = ({ useLig
         </div>
       </div>
 
+      {/* Widget Modules & Multi-Card Layout Row */}
+      <div className="flex items-center justify-between gap-2 mt-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setShowMusic(!showMusic)}
+            disabled={showMusic && !showAgents}
+            title={showMusic && !showAgents ? '至少保留一个小组件显示' : '显示 / 隐藏音乐播放器卡片'}
+            className={`px-2.5 py-1 rounded-full text-[11px] border flex items-center gap-1 transition ${
+              showMusic ? chipActive : chipIdle
+            } ${showMusic && !showAgents ? 'opacity-80 cursor-default' : ''}`}
+          >
+            <Music2 className="w-3 h-3" />
+            音乐播放器
+          </button>
+          <button
+            onClick={() => setShowAgents(!showAgents)}
+            disabled={showAgents && !showMusic}
+            title={showAgents && !showMusic ? '至少保留一个小组件显示' : '显示 / 隐藏 AI Agent 额度卡片'}
+            className={`px-2.5 py-1 rounded-full text-[11px] border flex items-center gap-1 transition ${
+              showAgents ? chipActive : chipIdle
+            } ${showAgents && !showMusic ? 'opacity-80 cursor-default' : ''}`}
+          >
+            <Bot className="w-3 h-3" />
+            AI 额度 (AGY/Codex)
+          </button>
+        </div>
+
+        {bothVisible && (
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setLayoutDirection('vertical')}
+              title="双玻璃卡片纵向堆叠"
+              className={`px-2 py-1 rounded-full text-[10.5px] border flex items-center gap-1 transition ${
+                layoutDirection === 'vertical' ? chipActive : chipIdle
+              }`}
+            >
+              <Rows2 className="w-3 h-3" />
+              纵向堆叠
+            </button>
+            <button
+              onClick={() => setLayoutDirection('horizontal')}
+              title="双玻璃卡片横向并排"
+              className={`px-2 py-1 rounded-full text-[10.5px] border flex items-center gap-1 transition ${
+                layoutDirection === 'horizontal' ? chipActive : chipIdle
+              }`}
+            >
+              <Columns2 className="w-3 h-3" />
+              横向并排
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* Feature Toggles + Expand Advanced Sliders */}
-      <div className="flex items-center justify-between gap-2 mt-2.5">
+      <div className="flex items-center justify-between gap-2 mt-2">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setGlassField('adaptiveTint', !glass.adaptiveTint)}
@@ -188,7 +252,7 @@ export const GlassSettingsDrawer: React.FC<GlassSettingsDrawerProps> = ({ useLig
       {/* Collapsible Advanced Optical Sliders */}
       {advancedSlidersOpen && (
         <div
-          className={`grid grid-cols-4 gap-x-4 gap-y-2 mt-2.5 pt-2.5 border-t ${divider} ${
+          className={`grid grid-cols-4 gap-x-4 gap-y-2 mt-2 pt-2 border-t ${divider} ${
             !isLiquid ? 'opacity-40 pointer-events-none' : ''
           }`}
         >
@@ -276,7 +340,7 @@ export const GlassSettingsDrawer: React.FC<GlassSettingsDrawerProps> = ({ useLig
       )}
 
       {/* Compact Telemetry Footer */}
-      <div className={`flex items-center justify-between text-[10px] mt-2.5 pt-2 border-t ${divider} ${textSecondary}`}>
+      <div className={`flex items-center justify-between text-[10px] mt-2 pt-2 border-t ${divider} ${textSecondary}`}>
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="flex items-center gap-1.5 font-medium shrink-0">
             <span
